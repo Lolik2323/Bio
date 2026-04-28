@@ -6,96 +6,100 @@
     <title>Jeklout Profile</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; background: #000; color: white; }
+        body { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; background: #000; color: white; gap: 20px; }
 
         #bg-video { position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%; z-index: -100; transform: translate(-50%, -50%); object-fit: cover; filter: brightness(0.3); }
+
+        #enter-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.8s ease; }
+        #enter-screen.hidden { opacity: 0; pointer-events: none; }
+        .enter-text { font-size: 14px; letter-spacing: 8px; text-transform: uppercase; opacity: 0.6; animation: pulse 2s infinite; }
 
         .audio-container { position: fixed; top: 20px; left: 20px; display: flex; align-items: center; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); padding: 10px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); z-index: 1000; cursor: pointer; transition: 0.4s; width: 45px; height: 45px; overflow: hidden; }
         .audio-container:hover { width: 150px; }
         .volume-slider { margin-left: 15px; width: 80px; cursor: pointer; opacity: 0; transition: 0.3s; accent-color: #fff; }
         .audio-container:hover .volume-slider { opacity: 1; }
 
-        .main-wrapper { width: 600px; display: flex; flex-direction: column; gap: 15px; animation: fadeIn 0.8s ease; }
+        .user-panel { width: 500px; background: rgba(255,255,255,0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); object-fit: cover; }
+        .nickname { font-size: 20px; letter-spacing: 3px; font-weight: 700; text-transform: uppercase; }
 
-        .top-bar { display: flex; align-items: center; background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 10px 20px; justify-content: space-between; }
-        
-        .user-info { display: flex; align-items: center; gap: 12px; }
-        .avatar { width: 45px; height: 45px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); object-fit: cover; }
-        .nickname { font-size: 18px; letter-spacing: 2px; font-weight: 600; text-transform: uppercase; }
+        .tabs { display: flex; gap: 10px; }
+        .tab-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 11px; cursor: pointer; text-transform: uppercase; transition: 0.3s; padding: 8px 15px; border-radius: 12px; }
+        .tab-btn.active { color: white; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.4); }
 
-        .tabs { display: flex; gap: 15px; }
-        .tab-btn { background: none; border: none; color: rgba(255,255,255,0.4); font-size: 14px; cursor: pointer; text-transform: uppercase; transition: 0.3s; padding: 5px 10px; }
-        .tab-btn.active { color: white; border-bottom: 1px solid white; }
-
-        .content-box { height: 250px; background: rgba(255,255,255,0.05); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .content-panel { width: 500px; height: 220px; background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; padding: 40px; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; }
         
         .page { display: none; width: 100%; }
-        .page.active { display: block; }
+        .page.active { display: block; animation: fadeIn 0.5s ease; }
 
-        .desc { font-style: italic; font-size: 16px; line-height: 1.6; opacity: 0.9; color: #ddd; }
-        
-        .social-list { display: flex; flex-direction: column; gap: 10px; }
-        .social-link { color: #aaa; text-decoration: none; font-size: 16px; transition: 0.2s; }
-        .social-link span { color: white; font-weight: bold; }
-        .social-link:hover { transform: scale(1.02); color: white; }
+        .desc { font-style: italic; font-size: 15px; line-height: 1.8; opacity: 0.8; }
+        .social-list { display: flex; flex-direction: column; gap: 12px; }
+        .social-link { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 16px; transition: 0.3s; }
+        .social-link span { color: white; font-weight: 600; }
+        .social-link:hover { color: white; transform: translateY(-2px); }
 
-        .bonn { position: absolute; bottom: 15px; right: 20px; font-size: 25px; font-weight: 900; opacity: 0.05; pointer-events: none; text-transform: uppercase; }
-        .views { position: absolute; bottom: 15px; left: 20px; font-size: 10px; opacity: 0.3; letter-spacing: 1px; }
+        .bonn { position: absolute; bottom: 15px; right: 25px; font-size: 20px; font-weight: 900; opacity: 0.05; pointer-events: none; letter-spacing: 2px; }
+        .views { position: absolute; bottom: 15px; left: 25px; font-size: 10px; opacity: 0.4; letter-spacing: 2px; text-transform: uppercase; }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        svg { fill: white; width: 20px; height: 20px; }
+        @keyframes pulse { 0% { opacity: 0.2; } 50% { opacity: 0.7; } 100% { opacity: 0.2; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        svg { fill: white; width: 18px; height: 18px; }
     </style>
 </head>
 <body>
+
+    <div id="enter-screen" onclick="startApp()">
+        <div class="enter-text">Click to Enter</div>
+    </div>
 
     <video autoplay muted loop playsinline id="bg-video">
         <source src="test.mp4" type="video/mp4">
     </video>
 
-    <audio id="bg-music" loop><source src="test.mp3" type="audio/mpeg"></audio>
+    <audio id="bg-music" loop>
+        <source src="test.mp3" type="audio/mpeg">
+    </audio>
 
     <div class="audio-container">
         <div class="speaker-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></div>
         <input type="range" class="volume-slider" id="volume" min="0" max="1" step="0.1" value="0.5">
     </div>
 
-    <div class="main-wrapper">
-        <div class="top-bar">
-            <div class="user-info">
-                <img src="pnng.png" alt="Icon" class="avatar">
-                <div class="nickname">Jeklout</div>
-            </div>
-            <div class="tabs">
-                <button class="tab-btn active" onclick="openTab('main')">Main</button>
-                <button class="tab-btn" onclick="openTab('about')">About</button>
-            </div>
+    <div class="user-panel">
+        <div class="user-info">
+            <img src="pnng.png" alt="Avatar" class="avatar">
+            <div class="nickname">Jeklout</div>
         </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('main')">Main</button>
+            <button class="tab-btn" onclick="openTab('about')">About</button>
+        </div>
+    </div>
 
-        <div class="content-box">
-            <div id="main" class="page active">
-                <p class="desc">«Лишь потеряв всё мы обретем покой. В этом бесконечном цикле пустоты мы находим самих себя.»</p>
-            </div>
-            <div id="about" class="page">
-                <div class="social-list">
-                    <a href="https://t.me/MoonBezna" target="_blank" class="social-link">TG: <span>@MoonBezna</span></a>
-                    <div class="social-link">DS: <span>dev.jeklout</span></div>
-                </div>
-            </div>
-            <div class="bonn">BOOOOOONNNNNNNN</div>
-            <div class="views">VIEWS: <span id="v-count">0</span></div>
+    <div class="content-panel">
+        <div id="main" class="page active">
+            <p class="desc">«Лишь потеряв всё мы обретем покой. В этом бесконечном цикле пустоты мы находим самих себя.»</p>
         </div>
+        <div id="about" class="page">
+            <div class="social-list">
+                <a href="https://t.me/MoonBezna" target="_blank" class="social-link">Telegram: <span>@MoonBezna</span></a>
+                <div class="social-link">Discord: <span>dev.jeklout</span></div>
+            </div>
+        </div>
+        <div class="bonn">BOOOOOONNNNNNNN</div>
+        <div class="views">Views: <span id="v-count">0</span></div>
     </div>
 
     <script>
         const music = document.getElementById('bg-music');
         const volume = document.getElementById('volume');
 
-        window.addEventListener('click', () => {
-            if (music.paused) {
-                music.play();
-                music.volume = 0.5;
-            }
-        }, { once: false });
+        function startApp() {
+            document.getElementById('enter-screen').classList.add('hidden');
+            music.play();
+            handleViews();
+        }
 
         volume.addEventListener('input', (e) => { music.volume = e.target.value; });
 
@@ -106,17 +110,15 @@
             event.currentTarget.classList.add('active');
         }
 
-        async function updateViews() {
-            try {
-                const key = 'jeklout_final_site'; 
-                const res = await fetch(`https://api.countapi.xyz/hit/jeklout_namespace/${key}`);
-                const data = await res.json();
-                document.getElementById('v-count').innerText = data.value;
-            } catch {
-                document.getElementById('v-count').innerText = "1";
+        function handleViews() {
+            let count = localStorage.getItem('site_views');
+            if (count === null) {
+                count = 0;
             }
+            count = parseInt(count) + 1;
+            localStorage.setItem('site_views', count);
+            document.getElementById('v-count').innerText = count;
         }
-        updateViews();
     </script>
 </body>
 </html>
