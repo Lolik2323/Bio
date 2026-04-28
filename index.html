@@ -3,47 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jeklout Profile</title>
+    <title>Jeklout Bio</title>
+    <link rel="icon" type="image/png" href="pnng.png">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; background: #000; color: white; gap: 20px; }
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif;
+            cursor: url('Arrow.png'), auto; 
+        }
+        
+        body { 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            overflow: hidden; 
+            background: #000; 
+            color: white; 
+            gap: 20px; 
+            perspective: 1000px; 
+        }
+        
+        button, a, .audio-container, #enter-screen, input { 
+            cursor: url('Arrow.png'), pointer !important; 
+        }
 
-        #bg-video { position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%; z-index: -100; transform: translate(-50%, -50%); object-fit: cover; filter: brightness(0.3); }
-
-        #enter-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.8s ease; }
+        #bg-video { position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%; z-index: -100; transform: translate(-50%, -50%); object-fit: cover; filter: brightness(0.2); }
+        
+        #enter-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; justify-content: center; align-items: center; transition: 0.8s ease; }
         #enter-screen.hidden { opacity: 0; pointer-events: none; }
         .enter-text { font-size: 14px; letter-spacing: 8px; text-transform: uppercase; opacity: 0.6; animation: pulse 2s infinite; }
 
-        .audio-container { position: fixed; top: 20px; left: 20px; display: flex; align-items: center; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); padding: 10px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); z-index: 1000; cursor: pointer; transition: 0.4s; width: 45px; height: 45px; overflow: hidden; }
-        .audio-container:hover { width: 150px; }
-        .volume-slider { margin-left: 15px; width: 80px; cursor: pointer; opacity: 0; transition: 0.3s; accent-color: #fff; }
-        .audio-container:hover .volume-slider { opacity: 1; }
+        .main-container { display: flex; flex-direction: column; gap: 15px; transition: transform 0.1s ease-out; transform-style: preserve-3d; z-index: 10; }
 
-        .user-panel { width: 500px; background: rgba(255,255,255,0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; }
-        .user-info { display: flex; align-items: center; gap: 15px; }
-        .avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); object-fit: cover; }
-        .nickname { font-size: 20px; letter-spacing: 3px; font-weight: 700; text-transform: uppercase; }
+        .header-panel { width: 550px; background: rgba(255,255,255,0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; transform: translateZ(30px); }
+        .user-block { display: flex; align-items: center; gap: 15px; }
 
-        .tabs { display: flex; gap: 10px; }
-        .tab-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 11px; cursor: pointer; text-transform: uppercase; transition: 0.3s; padding: 8px 15px; border-radius: 12px; }
-        .tab-btn.active { color: white; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.4); }
+        .avatar-container { position: relative; width: 70px; height: 70px; display: flex; justify-content: center; align-items: center; }
+        #fireCanvas { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; width: 180px; height: 180px; z-index: 1; }
+        .avatar { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; z-index: 2; border: 2px solid rgba(0,0,0,0.5); position: relative; }
 
-        .content-panel { width: 500px; height: 220px; background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; padding: 40px; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; }
-        
+        .nickname { font-size: 18px; letter-spacing: 3px; font-weight: 700; text-transform: uppercase; text-shadow: 0 0 10px rgba(138, 43, 226, 0.5); }
+        .tabs { display: flex; gap: 8px; }
+        .tab-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 11px; text-transform: uppercase; transition: 0.3s; padding: 8px 12px; border-radius: 10px; }
+        .tab-btn.active { color: white; background: rgba(138, 43, 226, 0.2); border-color: rgba(138, 43, 226, 0.5); }
+
+        .content-panel { width: 550px; height: 220px; background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; padding: 30px; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; transform: translateZ(15px); }
         .page { display: none; width: 100%; }
         .page.active { display: block; animation: fadeIn 0.5s ease; }
+        
+        .client-item { margin: 10px 0; }
+        .heart {
+            display: inline-block;
+            font-size: 24px;
+            background: linear-gradient(45deg, #8A2BE2, #ff0080, #4b0082);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientHeart 3s ease infinite, heartBeat 1.2s infinite;
+        }
+        .void-client { font-size: 14px; color: rgba(255,255,255,0.6); margin-top: 15px; letter-spacing: 1px; }
+        .void-client span { color: #8A2BE2; font-weight: bold; }
 
-        .desc { font-style: italic; font-size: 15px; line-height: 1.8; opacity: 0.8; }
-        .social-list { display: flex; flex-direction: column; gap: 12px; }
-        .social-link { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 16px; transition: 0.3s; }
-        .social-link span { color: white; font-weight: 600; }
-        .social-link:hover { color: white; transform: translateY(-2px); }
+        .desc { font-style: italic; font-size: 15px; opacity: 0.8; line-height: 1.5; }
+        .bonn { position: absolute; bottom: 15px; right: 25px; font-size: 16px; font-weight: 900; opacity: 0.1; letter-spacing: 1px; color: #8A2BE2; }
+        .views { position: absolute; bottom: 15px; left: 25px; font-size: 9px; opacity: 0.5; text-transform: uppercase; letter-spacing: 1px; }
 
-        .bonn { position: absolute; bottom: 15px; right: 25px; font-size: 20px; font-weight: 900; opacity: 0.05; pointer-events: none; letter-spacing: 2px; }
-        .views { position: absolute; bottom: 15px; left: 25px; font-size: 10px; opacity: 0.4; letter-spacing: 2px; text-transform: uppercase; }
-
-        @keyframes pulse { 0% { opacity: 0.2; } 50% { opacity: 0.7; } 100% { opacity: 0.2; } }
+        @keyframes gradientHeart { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes heartBeat { 0%, 30%, 60% { transform: scale(1); } 15% { transform: scale(1.2); } 45% { transform: scale(1.15); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .audio-container { position: fixed; top: 20px; left: 20px; display: flex; align-items: center; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 50px; z-index: 1000; transition: 0.4s; width: 45px; height: 45px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .audio-container:hover { width: 150px; }
+        .volume-slider { margin-left: 15px; width: 80px; accent-color: #8A2BE2; }
         svg { fill: white; width: 18px; height: 18px; }
     </style>
 </head>
@@ -62,62 +98,120 @@
     </audio>
 
     <div class="audio-container">
-        <div class="speaker-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></div>
+        <div class="speaker-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73-2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></div>
         <input type="range" class="volume-slider" id="volume" min="0" max="1" step="0.1" value="0.5">
     </div>
 
-    <div class="user-panel">
-        <div class="user-info">
-            <img src="pnng.png" alt="Avatar" class="avatar">
-            <div class="nickname">Jeklout</div>
-        </div>
-        <div class="tabs">
-            <button class="tab-btn active" onclick="openTab('main')">Main</button>
-            <button class="tab-btn" onclick="openTab('about')">About</button>
-        </div>
-    </div>
-
-    <div class="content-panel">
-        <div id="main" class="page active">
-            <p class="desc">«Лишь потеряв всё мы обретем покой. В этом бесконечном цикле пустоты мы находим самих себя.»</p>
-        </div>
-        <div id="about" class="page">
-            <div class="social-list">
-                <a href="https://t.me/MoonBezna" target="_blank" class="social-link">Telegram: <span>@MoonBezna</span></a>
-                <div class="social-link">Discord: <span>dev.jeklout</span></div>
+    <div class="main-container" id="tilt-card">
+        <div class="header-panel">
+            <div class="user-block">
+                <div class="avatar-container">
+                    <canvas id="fireCanvas"></canvas>
+                    <img src="pnng.png" alt="Avatar" class="avatar">
+                </div>
+                <div class="nickname">Jeklout</div>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('main', event)">Main</button>
+                <button class="tab-btn" onclick="openTab('clients', event)">Clients</button>
+                <button class="tab-btn" onclick="openTab('about', event)">About</button>
             </div>
         </div>
-        <div class="bonn">BOOOOOONNNNNNNN</div>
-        <div class="views">Views: <span id="v-count">0</span></div>
+
+        <div class="content-panel">
+            <div id="main" class="page active">
+                <p class="desc">Bio зделанное на коленках всегда будет лудьше</p>
+            </div>
+            
+            <div id="clients" class="page">
+                <div class="client-item">
+                    <span style="font-weight: bold; letter-spacing: 2px;">ONELOVE</span> <span class="heart">❤</span>
+                </div>
+                <div class="void-client">
+                    VoidClient 1.21.4 <span>Soooon...</span>
+                </div>
+            </div>
+
+            <div id="about" class="page">
+                <p class="desc">Telegram: @MoonBezna<br>Discord: dev.jeklout</p>
+            </div>
+            
+            <div class="bonn">THE_BEEEENNN</div>
+            <div class="views">Visits: <span id="v-count">...</span></div>
+        </div>
     </div>
 
     <script>
         const music = document.getElementById('bg-music');
         const volume = document.getElementById('volume');
+        const card = document.getElementById('tilt-card');
+        const canvas = document.getElementById('fireCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = 180; canvas.height = 180;
+        let particles = [];
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = canvas.width / 2 + (Math.random() - 0.5) * 40;
+                this.y = canvas.height / 2 + 20;
+                this.size = Math.random() * 15 + 5;
+                this.speedY = Math.random() * 1.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 1;
+                this.life = 1;
+                this.decay = Math.random() * 0.02 + 0.01;
+                this.color = Math.random() > 0.3 ? `hsla(270, 100%, ${Math.random() * 50 + 20}%,` : `hsla(0, 0%, 0%,`;
+            }
+            update() {
+                this.y -= this.speedY; this.x += this.speedX; this.life -= this.decay;
+                if (this.life <= 0) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+                ctx.fillStyle = this.color + this.life + ')';
+                ctx.fill();
+            }
+        }
+        for (let i = 0; i < 50; i++) particles.push(new Particle());
+        function animateFire() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'screen';
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateFire);
+        }
+        animateFire();
 
         function startApp() {
             document.getElementById('enter-screen').classList.add('hidden');
             music.play();
-            handleViews();
+            updateVisitCounter();
         }
+
+        function updateVisitCounter() {
+            let count = localStorage.getItem('jeklout_visits') || 0;
+            count = parseInt(count) + 1;
+            localStorage.setItem('jeklout_visits', count);
+            document.getElementById('v-count').innerText = count;
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
 
         volume.addEventListener('input', (e) => { music.volume = e.target.value; });
 
-        function openTab(tabId) {
+        function openTab(tabId, event) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             event.currentTarget.classList.add('active');
-        }
-
-        function handleViews() {
-            let count = localStorage.getItem('site_views');
-            if (count === null) {
-                count = 0;
-            }
-            count = parseInt(count) + 1;
-            localStorage.setItem('site_views', count);
-            document.getElementById('v-count').innerText = count;
         }
     </script>
 </body>
